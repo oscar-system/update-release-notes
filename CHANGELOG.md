@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project tries to adhere to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Upcoming]
+
+### Changed
+- [#35](https://github.com/oscar-system/update-release-notes/pull/35) List PRs with conflicting topic
+  labels in a TODO section instead of silently dropping some of the labels.
+
 ## 1.4 - 2026-10-21
 
 ### Changed
