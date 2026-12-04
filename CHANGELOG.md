@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project tries to adhere to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Upcoming]
+
+### Changed
+- [#34](https://github.com/oscar-system/update-release-notes/pull/34) Keep all labels of a
+  `release notes: use body` entry instead of only the last one. An entry with labels no longer
+  inherits the topic and type labels of the PR.
+
 ## 1.4 - 2026-10-21
 
 ### Changed
