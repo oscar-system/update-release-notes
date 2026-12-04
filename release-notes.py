@@ -202,6 +202,17 @@ def has_label(pr: Dict[str, Any], label: str) -> bool:
     return any(x["name"] == label for x in pr["labels"])
 
 
+# topic labels that combine with a second topic label, which picks the subsection
+COMBINING_TOPICS = ['release notes: highlight', 'breaking']
+
+
+def has_conflicting_topics(pr: Dict[str, Any]) -> bool:
+    """True if `pr` has more than one combining or more than one other topic label."""
+    topics = [topic for topic in TOPICS if has_label(pr, topic)]
+    combining = [topic for topic in topics if topic in COMBINING_TOPICS]
+    return len(combining) > 1 or len(topics) - len(combining) > 1
+
+
 def changes_overview(
     prs: List[Dict[str, Any]], new_version: str
 ) -> None:
@@ -217,6 +228,12 @@ def changes_overview(
             pr for pr in prs if
             has_label(pr, "release notes: use title") or
             has_label(pr, "release notes: use body")
+        ]
+        prs_with_conflicting_topics = [
+            pr for pr in prs_with_use_title if has_conflicting_topics(pr)
+        ]
+        prs_with_use_title = [
+            pr for pr in prs_with_use_title if not has_conflicting_topics(pr)
         ]
         # Write out all PRs with 'use title'
         relnotes_file.write(
@@ -252,7 +269,7 @@ which we think might affect some users directly.
                 relnotes_file.write("> [!CAUTION]\n")
                 relnotes_file.write("> These changes break compatibility from previous versions!")
                 relnotes_file.write("\n\n")
-            if priorityobject in ['release notes: highlight', 'breaking']:
+            if priorityobject in COMBINING_TOPICS:
                 itervar = TOPICS
             else:
                 itervar = PRTYPES
@@ -317,6 +334,16 @@ which we think might affect some users directly.
             for pr in prs_to_be_added:
                 relnotes_file.write(pr_to_md(pr))
             relnotes_file.write("\n")
+        if len(prs_with_conflicting_topics) > 0:
+            relnotes_file.write(
+                "### **TODO** conflicting topic labels\n\n"
+                "The following PRs have conflicting topic labels.\n"
+                "Only one of `release notes: highlight` and `breaking` may be combined "
+                "with one other topic label.\n"
+                "**Manual intervention required.**\n\n")
+            for pr in prs_with_conflicting_topics:
+                relnotes_file.write(pr_to_md(pr))
+            relnotes_file.write('\n')
         if len(prs_with_use_title) > 0:
             relnotes_file.write(
                 "### **TODO** insufficient labels for automatic classification\n\n"
